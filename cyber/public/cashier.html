@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سايبر النور — الكاشير</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <!-- القائمة الجانبية -->
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">ن</div>
+      <div><b id="cafeName">سايبر النور</b><small>شاشة الكاشير</small></div>
+    </div>
+    <nav>
+      <button class="on" data-tab="devices">الأجهزة <span id="navDevices">0</span></button>
+      <button data-tab="packages">الباقات</button>
+      <button data-tab="report">تقرير اليوم</button>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- الشريط العلوي -->
+    <div class="top">
+      <h1 id="pageTitle">الأجهزة</h1>
+      <div class="clock">
+        <b id="clock">--:--</b>
+        <small id="date">—</small>
+      </div>
+    </div>
+
+    <div class="wrap">
+
+      <!-- ===== تبويب الأجهزة ===== -->
+      <section id="tab-devices">
+        <div class="kpis" style="margin-bottom:14px">
+          <div class="kpi"><div class="lbl">إيراد النهاردة</div><div class="val"><span class="num" id="kpiRevenue">0</span> <span>ج.م</span></div><div class="sub" id="kpiSessions">0 جلسة مقفولة</div></div>
+          <div class="kpi"><div class="lbl">أجهزة شغالة</div><div class="val"><span class="num" id="kpiOpen">0</span> <span>جهاز</span></div><div class="sub">فيها وقت باقي</div></div>
+          <div class="kpi"><div class="lbl">أجهزة فاضية</div><div class="val"><span class="num" id="kpiFree">0</span> <span>جهاز</span></div><div class="sub">جاهزة للتشغيل</div></div>
+          <div class="kpi"><div class="lbl">مقفولة</div><div class="val" style="color:#ff8b95"><span class="num" id="kpiLocked">0</span> <span>جهاز</span></div><div class="sub">الوقت خلص أو قفلها الكاشير</div></div>
+        </div>
+
+        <div class="grid" id="grid"></div>
+
+        <div class="sec" style="margin-top:14px">
+          <div class="sh"><h2>آخر الحركات</h2><span style="color:#64717f;font-size:12px">مسجلة باسم الوقت</span></div>
+          <div class="log" id="log"></div>
+        </div>
+      </section>
+
+      <!-- ===== تبويب الباقات ===== -->
+      <section id="tab-packages" style="display:none">
+        <div class="sec">
+          <div class="sh">
+            <h2>الباقات والأسعار</h2>
+            <button class="btn primary small" onclick="ui.addPackage()">باقة جديدة</button>
+          </div>
+          <div class="body">
+            <div class="grid" id="packages" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
+            <div class="hint">
+              أي تعديل في السعر بيسجل في السجل، والجلسات اللي شغالة دلوقتي بتكمل بسعرها القديم.
+            </div>
+          </div>
+        </div>
+
+        <div class="sec" style="margin-top:14px">
+          <div class="sh"><h2>إعدادات التشغيل</h2><span style="color:#64717f;font-size:12px">بتتطبق على كل الأجهزة</span></div>
+          <div class="body">
+            <div class="row2">
+              <div class="field"><label>دقايق السماح بعد ما الوقت يخلص</label><input id="setGrace" type="number" min="0" max="120" value="5"></div>
+              <div class="field"><label>اسم الكافيه</label><input id="setCafe" maxlength="40" value="سايبر النور"></div>
+            </div>
+            <button class="btn primary small" onclick="ui.saveSettings()">حفظ الإعدادات</button>
+            <div class="hint">
+              0 = الجهاز يقفل على طول أول ما الوقت يخلص. 5 = العميل ياخد 5 دقايق فرصة قبل القفل.
+              والكاشير يقدر يقفل أي جهاز في أي وقت من زرار «قفل الجهاز» في نافذة الجهاز.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== تبويب التقرير ===== -->
+      <section id="tab-report" style="display:none">
+        <div class="kpis" style="margin-bottom:14px">
+          <div class="kpi"><div class="lbl">إجمالي إيراد اليوم</div><div class="val"><span class="num" id="repRevenue">0</span> <span>ج.م</span></div></div>
+          <div class="kpi"><div class="lbl">عدد الجلسات</div><div class="val"><span class="num" id="repSessions">0</span> <span>جلسة</span></div></div>
+          <div class="kpi"><div class="lbl">ساعات مبيعة</div><div class="val"><span class="num" id="repHours">0</span> <span>ساعة</span></div></div>
+          <div class="kpi"><div class="lbl">مبيعات الكافيه</div><div class="val"><span class="num" id="repExtras">0</span> <span>ج.م</span></div></div>
+        </div>
+
+        <div class="sec" style="margin-bottom:14px">
+          <div class="sh"><h2>الإيراد بالساعة</h2><span style="color:#64717f;font-size:12px">بالجنيه</span></div>
+          <div class="body">
+            <div id="chart" style="display:flex;align-items:flex-end;gap:6px;height:170px"></div>
+            <div id="chartLabels" style="display:flex;gap:6px;margin-top:6px;color:#64717f;font-size:11px"></div>
+          </div>
+        </div>
+
+        <div class="sec" style="margin-bottom:14px">
+          <div class="sh"><h2>الإيراد حسب طريقة الدفع</h2></div>
+          <div class="body" id="byMethod"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sh"><h2>الجلسات المقفولة النهاردة</h2></div>
+          <div class="body" id="reportRows"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- نافذة واحدة بتتغير حسب الحاجة -->
+<div class="mask hide" id="mask">
+  <div class="modal">
+    <h3 id="modalTitle">—</h3>
+    <div class="sub" id="modalSub">—</div>
+    <div id="modalBody"></div>
+    <div class="actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script src="cashier.js"></script>
+</body>
+</html>

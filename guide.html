@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سايبر النور — كل الكود</title>
+<style>
+  :root{--bg:#0a0f16;--card:#111a24;--line:#1e2b38;--gold:#e0b25c;--teal:#2ee6c5;--txt:#e8eef4;--dim:#8b9aa8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+  header{padding:34px 26px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d141d,#0a0f16)}
+  h1{margin:0;font-size:26px}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--dim);font-size:14px;margin-top:6px}
+  main{max-width:1000px;margin:0 auto;padding:24px 18px 80px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0}
+  .box h2{margin:0 0 10px;font-size:17px;color:var(--gold)}
+  ol,ul{margin:0;padding-inline-start:22px}
+  li{margin:7px 0}
+  code.inl{background:#0b131b;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;color:var(--teal);direction:ltr;display:inline-block}
+  .file{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:22px 0;overflow:hidden}
+  .fhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .fhead h2{margin:0;font-size:18px}
+  .path{color:var(--dim);font-size:12.5px;direction:ltr;text-align:right;font-family:Consolas,monospace;margin-top:3px}
+  .desc{margin:0;padding:12px 20px 0;color:var(--dim);font-size:14px}
+  .copy{background:var(--gold);color:#141009;border:0;border-radius:9px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .copy:hover{filter:brightness(1.08)}
+  pre{margin:12px 0 0;padding:16px 18px;overflow-x:auto;background:#070c11;border-top:1px solid var(--line)}
+  pre code{direction:ltr;display:block;text-align:left;font-family:Consolas,"Courier New",monospace;font-size:12.5px;line-height:1.6;color:#cfe0ee;white-space:pre}
+  .warn{border-color:#3a2a12;background:#171108}
+  .warn h2{color:#ffd08a}
+  footer{text-align:center;color:#5b6875;font-size:12.5px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>سايبر <span>النور</span> — كل الكود في صفحة واحدة</h1>
+  <div class="sub">دوس "انسخ الكود" على كل ملف، والصقه في محرر نصوص واحفظه بنفس الاسم والمسار.</div>
+</header>
+<main>
+  <div class="box">
+    <h2>الترتيب</h2>
+    <ol>
+      <li>ثبّت <b>Node.js LTS</b> من <code class="inl">nodejs.org</code> (مجاني، مفيش كارت).</li>
+      <li>اعمل فولدر اسمه <code class="inl">cyber</code>، وجواه فولدر تاني اسمه <code class="inl">public</code>.</li>
+      <li>انسخ الملفات بالترتيب اللي تحت: <code class="inl">server.js</code> و <code class="inl">start.bat</code> في <code class="inl">cyber</code>، والباقي في <code class="inl">public</code>.</li>
+      <li>دبل كليك على <code class="inl">start.bat</code>، وبعدين افتح <code class="inl">http://localhost:3000</code>.</li>
+    </ol>
+  </div>
+  <div class="box warn">
+    <h2>اقرأ ده قبل ما تشغّل</h2>
+    <p style="margin:0">الوقت محسوب على السيرفر، فالجلسة بتكمل وبتقفل حتى لو العميل قفل الصفحة. لكن الصفحة نفسها صفحة متصفح: مش بتمنع العميل يقفلها أو يفتح برنامج تاني. الكاشير بيشوف تحذير "الصفحة مش مفتوحة على الجهاز"، والقفل الحقيقي محتاج إعداد على ويندوز نفسه. التفاصيل في آخر الصفحة.</p>
+  </div>
+  
+<section class="file" id="server-js">
+  <div class="fhead">
+    <div><h2>السيرفر</h2><div class="path">server.js · 481 سطر</div></div>
+    <button class="copy" onclick="copyCode(this)">انسخ الكود</button>
+  </div>
+  <p class="desc">العقل بتاع النظام: بيشيل البيانات، بيحسب الوقت، وبيقدم الصفحات. مش محتاج أي مكتبة.</p>
+  <pre><code>// ============================================================
+//  سايبر النور — سيرفر الكاشير
+//  كل حاجة في ملف واحد: بيشغل الصفحات، وبيحفظ البيانات في data/db.json
+//  التشغيل:  node server.js
+// ============================================================
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+
+const PORT = 3000;
+const ROOT = __dirname;
+const PUBLIC = path.join(ROOT, 'public');
+const DATA_DIR = path.join(ROOT, 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+
+// ---------- البيانات ----------
+
+// أول مرة بس: بنعمل ملف البيانات بقيم مبدئية
+function firstData() {
+  const devices = [];
+  for (let i = 1; i &lt;= 8; i++) {
+    devices.push({ id: 'PC-0' + i, note: '', locked: false });
+  }
+  return {
+    settings: {
+      cafeName: 'سايبر النور',
+      graceSeconds: 300,   // سماح 5 دقائق بعد انتهاء الوقت قبل القفل
+      warnSeconds: 600,    // تنبيه قبل 10 دقائق
+      // أزرار إضافة الوقت السريعة في شاشة الكاشير
+      addOns: [
+        { minutes: 15, price: 5 },
+        { minutes: 30, price: 8 },
+        { minutes: 60, price: 15 }
+      ]
+    },
+    packages: [
+      { id: 'p60',   name: 'ساعة كمبيوتر', minutes: 60,  price: 15 },
+      { id: 'p180',  name: '3 ساعات',      minutes: 180, price: 40 },
+      { id: 'p300',  name: '5 ساعات',      minutes: 300, price: 60 },
+      { id: 'pnight', name: 'باقة الليل',  minutes: 480, price: 70 }
+    ],
+    devices,
+    sessions: [],   // الجلسات (المفتوحة والمقفولة)
+    log: []         // سجل كل حركة
+  };
+}
+
+let db;
+if (fs.existsSync(DB_FILE)) {
+  db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+} else {
+  db = firstData();
+  save();
+}
+
+// الحفظ: بنكتب ملف مؤقت الأول وبعدين نغير اسمه، عشان الكهربا لو قطعت
+// الملف القديم يفضل سليم وميتلخبطش.
+function save() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tmp = DB_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');
+  fs.renameSync(tmp, DB_FILE);
+}
+
+function addLog(text) {
+  db.log.unshift({ at: Date.now(), text });
+  if (db.log.length &gt; 500) db.log.length = 500;
+}
+
+// ---------- حسابات الوقت ----------
+
+const now = () =&gt; Date.now();
+
+function openSessionOf(deviceId) {
+  return db.sessions.find(s =&gt; s.device === deviceId &amp;&amp; s.status === 'open') || null;
+}
+
+// حالة الجهاز بتتحسب من الوقت نفسه، مش من مؤقت في المتصفح
+function deviceState(device) {
+  const s = openSessionOf(device.id);
+  // الجهاز المقفول ممكن يكون لسه فيه وقت، فبنبعت الوقت الباقي مع الحالة
+  if (device.locked) {
+    const left = s ? Math.round((s.endsAt - now()) / 1000) : null;
+    return { status: 'locked', left, session: s };
+  }
+  if (!s) return { status: 'free', session: null };
+
+  const left = Math.round((s.endsAt - now()) / 1000); // ثواني
+  if (left &gt; db.settings.warnSeconds) return { status: 'run', left, session: s };
+  if (left &gt; 0) return { status: 'ending', left, session: s };
+  if (left &gt; -db.settings.graceSeconds) return { status: 'grace', left, session: s };
+  return { status: 'locked', left, session: s };
+}
+
+function sessionTotal(s) {
+  const extras = (s.extras || []).reduce((a, e) =&gt; a + e.price, 0);
+  return s.price + extras;
+}
+
+// ---------- الرد على الطلبات ----------
+
+function json(res, code, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(body);
+}
+
+function readBody(req) {
+  return new Promise((resolve) =&gt; {
+    let data = '';
+    req.on('data', c =&gt; { data += c; if (data.length &gt; 1e6) req.destroy(); });
+    req.on('end', () =&gt; {
+      try { resolve(data ? JSON.parse(data) : {}); } catch { resolve({}); }
+    });
+  });
+}
+
+// آخر مرة كل جهاز سأل فيها السيرفر (عشان نعرف الصفحة مقفولة ولا لأ)
+const seen = {};
+
+function stateForCashier() {
+  const devices = db.devices.map(d =&gt; {
+    const st = deviceState(d);
+    const s = st.session;
+    return {
+      id: d.id,
+      note: d.note,
+      locked: !!d.locked,
+      callAt: d.callAt || 0,
+      status: st.status,
+      left: st.left ?? null,
+      seenSecondsAgo: seen[d.id] ? Math.round((now() - seen[d.id]) / 1000) : null,
+      session: s ? {
+        id: s.id, customer: s.customer, packageName: s.packageName,
+        startedAt: s.startedAt, endsAt: s.endsAt,
+        total: sessionTotal(s), extras: s.extras || []
+      } : null
+    };
+  });
+
+  const open = db.sessions.filter(s =&gt; s.status === 'open');
+  const today = startOfDay(now());
+  const closedToday = db.sessions.filter(s =&gt; s.status === 'closed' &amp;&amp; s.closedAt &gt;= today);
+
+  return {
+    settings: db.settings,
+    packages: db.packages,
+    devices,
+    kpis: {
+      openCount: open.length,
+      freeCount: devices.filter(d =&gt; d.status === 'free').length,
+      lockedCount: devices.filter(d =&gt; d.status === 'locked').length,
+      revenueToday: closedToday.reduce((a, s) =&gt; a + s.total, 0),
+      sessionsToday: closedToday.length
+    },
+    log: db.log.slice(0, 12),
+    now: now()
+  };
+}
+
+function startOfDay(ts) {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+// ---------- المسارات ----------
+
+const routes = {
+
+  // حالة الشاشة كلها (الكاشير بيسأل عليها كل ثانيتين)
+  'GET /api/state': (req, res) =&gt; json(res, 200, stateForCashier()),
+
+  // صفحة جهاز العميل
+  'GET /api/device': (req, res, url) =&gt; {
+    const id = url.searchParams.get('id');
+    const dev = db.devices.find(d =&gt; d.id === id);
+    if (!dev) return json(res, 404, { error: 'device_not_found' });
+    seen[id] = now();
+    const st = deviceState(dev);
+    const s = st.session;
+    json(res, 200, {
+      id: dev.id,
+      status: st.status,
+      left: st.left ?? null,
+      cafeName: db.settings.cafeName,
+      graceSeconds: db.settings.graceSeconds,
+      session: s ? {
+        customer: s.customer,
+        packageName: s.packageName,
+        startedAt: s.startedAt,
+        endsAt: s.endsAt,
+        total: sessionTotal(s)
+      } : null
+    });
+  },
+
+  // فتح جلسة
+  'POST /api/session/open': async (req, res) =&gt; {
+    const b = await readBody(req);
+    const dev = db.devices.find(d =&gt; d.id === b.device);
+    if (!dev) return json(res, 404, { error: 'device_not_found' });
+    if (openSessionOf(dev.id)) return json(res, 409, { error: 'device_busy' });
+
+    let minutes = Number(b.minutes);
+    let price = Number(b.price);
+    let packageName = 'وقت مخصص';
+
+    if (b.packageId) {
+      const p = db.packages.find(x =&gt; x.id === b.packageId);
+      if (!p) return json(res, 404, { error: 'package_not_found' });
+      minutes = p.minutes;
+      price = p.price;
+      packageName = p.name;
+    }
+    if (!(minutes &gt; 0) || !(price &gt;= 0)) return json(res, 422, { error: 'bad_input' });
+
+    const startedAt = now();
+    const session = {
+      id: 's' + startedAt,
+      device: dev.id,
+      customer: (b.customer || 'عميل').slice(0, 40),
+      packageName,
+      minutes,
+      price,
+      startedAt,
+      endsAt: startedAt + minutes * 60000,
+      extras: [],
+      status: 'open',
+      closedAt: null,
+      total: null,
+      method: null
+    };
+    db.sessions.push(session);
+    dev.locked = false;
+    addLog(`بدأ جلسة ${dev.id} · ${session.customer} · ${packageName}`);
+    save();
+    json(res, 200, { ok: true, session });
+  },
+
+  // إضافة وقت
+  'POST /api/session/add': async (req, res) =&gt; {
+    const b = await readBody(req);
+    const s = openSessionOf(b.device);
+    if (!s) return json(res, 404, { error: 'no_session' });
+    const minutes = Number(b.minutes);
+    const price = Number(b.price);
+    if (!(minutes &gt; 0)) return json(res, 422, { error: 'bad_input' });
+
+    // لو الوقت خلص خالص، الزيادة تبدأ من دلوقتي
+    const base = Math.max(s.endsAt, now());
+    s.endsAt = base + minutes * 60000;
+    s.price += price || 0;
+    const dev = db.devices.find(d =&gt; d.id === b.device);
+    if (dev) dev.locked = false;
+    addLog(`زود ${minutes} دقيقة على ${b.device} · ${price || 0} ج`);
+    save();
+    json(res, 200, { ok: true });
+  },
+
+  // إضافة طلب كافيه على الحساب
+  'POST /api/session/extra': async (req, res) =&gt; {
+    const b = await readBody(req);
+    const s = openSessionOf(b.device);
+    if (!s) return json(res, 404, { error: 'no_session' });
+    const price = Number(b.price);
+    if (!(price &gt; 0)) return json(res, 422, { error: 'bad_input' });
+    s.extras.push({ name: (b.name || 'طلب').slice(0, 40), price, at: now() });
+    addLog(`طلب كافيه على ${b.device} · ${price} ج`);
+    save();
+    json(res, 200, { ok: true, total: sessionTotal(s) });
+  },
+
+  // إنهاء الجلسة والتحصيل
+  'POST /api/session/end': async (req, res) =&gt; {
+    const b = await readBody(req);
+    const s = openSessionOf(b.device);
+    if (!s) return json(res, 404, { error: 'no_session' });
+    const discount = Math.max(0, Number(b.discount) || 0);
+    const total = Math.max(0, sessionTotal(s) - discount);
+    s.status = 'closed';
+    s.closedAt = now();
+    s.total = total;
+    s.discount = discount;
+    s.method = b.method || 'cash';
+    const dev = db.devices.find(d =&gt; d.id === b.device);
+    if (dev) dev.locked = false;
+    const methodName = { cash: 'كاش', wallet: 'محفظة', vodafone: 'فودافون كاش' }[s.method] || s.method;
+    addLog(`قفل جلسة ${b.device} · ${s.customer} · ${total} ج · ${methodName}`);
+    save();
+    json(res, 200, { ok: true, total, minutes: Math.round((s.closedAt - s.startedAt) / 60000) });
+  },
+
+  // قفل/فتح الجهاز (زرار "قفل الجهاز" و"افتح الجهاز" في شاشة الكاشير)
+  'POST /api/device/lock': async (req, res) =&gt; {
+    const b = await readBody(req);
+    const dev = db.devices.find(d =&gt; d.id === b.device);
+    if (!dev) return json(res, 404, { error: 'device_not_found' });
+    const wantLocked = !!b.locked;
+
+    // فتح جهاز وقته خلص مش هيفيد: الوقت هو اللي مقفله، مش الزرار.
+    // لازم وقت جديد (إضافة وقت أو جلسة جديدة) عشان الجهاز يرجع.
+    if (!wantLocked) {
+      const s = openSessionOf(dev.id);
+      if (s &amp;&amp; s.endsAt &lt;= now()) return json(res, 409, { error: 'no_time_left' });
+    }
+
+    dev.locked = wantLocked;
+    addLog(`${dev.locked ? 'قفل' : 'فتح'} الجهاز ${dev.id}`);
+    save();
+    json(res, 200, { ok: true, locked: dev.locked });
+  },
+
+  // إعدادات التشغيل (دقايق السماح واسم الكافيه)
+  'POST /api/settings/update': async (req, res) =&gt; {
+    const b = await readBody(req);
+    if (b.graceMinutes !== undefined &amp;&amp; b.graceMinutes !== null &amp;&amp; b.graceMinutes !== '') {
+      const g = Math.max(0, Math.min(120, Number(b.graceMinutes) || 0));
+      db.settings.graceSeconds = Math.round(g * 60);
+      addLog(`دقايق السماح بقت ${g} دقيقة`);
+    }
+    if (b.cafeName) db.settings.cafeName = String(b.cafeName).slice(0, 40);
+    save();
+    json(res, 200, { ok: true, settings: db.settings });
+  },
+
+  // العميل بيطلب العامل
+  'POST /api/device/call': async (req, res) =&gt; {
+    const b = await readBody(req);
+    const dev = db.devices.find(d =&gt; d.id === b.device);
+    if (!dev) return json(res, 404, { error: 'device_not_found' });
+    dev.callAt = now();
+    addLog(`طلب مساعدة من ${dev.id}`);
+    save();
+    json(res, 200, { ok: true });
+  },
+
+  'POST /api/device/call-clear': async (req, res) =&gt; {
+    const b = await readBody(req);
+    const dev = db.devices.find(d =&gt; d.id === b.device);
+    if (dev) dev.callAt = 0;
+    save();
+    json(res, 200, { ok: true });
+  },
+
+  // الباقات: تعديل سعر أو إضافة باقة
+  'POST /api/packages/update': async (req, res) =&gt; {
+    const b = await readBody(req);
+    const p = db.packages.find(x =&gt; x.id === b.id);
+    if (!p) return json(res, 404, { error: 'package_not_found' });
+    if (b.name) p.name = String(b.name).slice(0, 40);
+    if (b.minutes) p.minutes = Math.max(1, Number(b.minutes));
+    if (b.price !== undefined) p.price = Math.max(0, Number(b.price));
+    addLog(`تعديل باقة ${p.name} · ${p.price} ج`);
+    save();
+    json(res, 200, { ok: true, package: p });
+  },
+
+  'POST /api/packages/add': async (req, res) =&gt; {
+    const b = await readBody(req);
+    const minutes = Number(b.minutes);
+    const price = Number(b.price);
+    if (!(minutes &gt; 0) || !(price &gt;= 0)) return json(res, 422, { error: 'bad_input' });
+    const p = { id: 'p' + now(), name: (b.name || 'باقة').slice(0, 40), minutes, price };
+    db.packages.push(p);
+    addLog(`باقة جديدة ${p.name} · ${price} ج`);
+    save();
+    json(res, 200, { ok: true, package: p });
+  },
+
+  // تقرير اليوم
+  'GET /api/report': (req, res, url) =&gt; {
+    const day = url.searchParams.get('date'); // 2026-12-11 أو فاضي = النهاردة
+    let start, end;
+    if (day) {
+      const [y, m, d] = day.split('-').map(Number);
+      start = new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+    } else {
+      start = startOfDay(now());
+    }
+    end = start + 24 * 3600 * 1000;
+
+    const closed = db.sessions.filter(s =&gt; s.status === 'closed' &amp;&amp; s.closedAt &gt;= start &amp;&amp; s.closedAt &lt; end);
+    const open = db.sessions.filter(s =&gt; s.status === 'open');
+
+    const byMethod = {};
+    const byHour = {};
+    const byDevice = {};
+    let revenue = 0, minutes = 0, extras = 0;
+
+    for (const s of closed) {
+      revenue += s.total;
+      minutes += Math.round((s.closedAt - s.startedAt) / 60000);
+      extras += (s.extras || []).reduce((a, e) =&gt; a + e.price, 0);
+      byMethod[s.method] = (byMethod[s.method] || 0) + s.total;
+      const h = new Date(s.closedAt).getHours();
+      byHour[h] = (byHour[h] || 0) + s.total;
+      const d = byDevice[s.device] || (byDevice[s.device] = { sessions: 0, minutes: 0, revenue: 0 });
+      d.sessions++; d.minutes += Math.round((s.closedAt - s.startedAt) / 60000); d.revenue += s.total;
+    }
+
+    const hours = [];
+    for (let h = 0; h &lt; 24; h++) hours.push({ hour: h, revenue: byHour[h] || 0 });
+
+    json(res, 200, {
+      date: new Date(start).toISOString().slice(0, 10),
+      revenue,
+      sessions: closed.length,
+      minutes,
+      extras,
+      openSessions: open.length,
+      byMethod,
+      byHour: hours,
+      byDevice: Object.entries(byDevice)
+        .map(([id, v]) =&gt; ({ id, ...v }))
+        .sort((a, b) =&gt; b.revenue - a.revenue),
+      rows: closed.slice().reverse().map(s =&gt; ({
+        device: s.device, customer: s.customer, packageName: s.packageName,
+        startedAt: s.startedAt, closedAt: s.closedAt, total: s.total, method: s.method
+      }))
+    });
+  }
+};
+
+// ---------- تشغيل السيرفر ----------
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon'
+};
+
+const server = http.createServer(async (req, res) =&gt; {
+  const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
+  const key = req.method + ' ' + url.pathname;
+
+  if (routes[key]) {
+    try {
+      await routes[key](req, res, url);
+    } catch (e) {
+      console.error(e);
+      json(res, 500, { error: 'server_error' });
+    }
+    return;
+  }
+
+  // ملفات ثابتة من مجلد public
+  let filePath = url.pathname === '/' ? '/cashier.html' : url.pathname;
+  filePath = path.join(PUBLIC, path.normalize(filePath).replace(/^(\.\.[\/\\])+/, ''));
+  if (!filePath.startsWith(PUBLIC)) { res.writeHead(403); return res.end('forbidden'); }
+
+  fs.readFile(filePath, (err, buf) =&gt; {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('مش موجود'); }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream' });
+    res.end(buf);
+  });
+});
+
+server.listen(PORT, () =&gt; {
+  console.log('');
+  console.log('  ' + db.settings.cafeName + ' — السيرفر شغال');
+  console.log('  --------------------------------------------------');
+  console.log('  شاشة الكاشير:      http://localhost:' + PORT + '/');
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name]) {
+      if (net.family === 'IPv4' &amp;&amp; !net.internal) {
+        console.log('  من أجهزة العملاء:  http://' + net.address + ':' + PORT + '/device.html?id=PC-01');
+      }
+    }
+  }
+  console.log('  --------------------------------------------------');
+  console.log('  سيب الشاشة دي مفتوحة. عشان تقفل: Ctrl + C');
+  console.log('');
+});
+</code></pre>
+</section>
+
+<section class="file" id="start-bat">
+  <div class="fhead">
+    <div><h2>ملف التشغيل</h2><div class="path">start.bat · 9 سطر</div></div>
+    <button class="copy" onclick="copyCode(this)">انسخ الكود</button>
+  </div>
+  <p class="desc">دبل كليك عليه يشغل السيرفر ويفتح شاشة الكاشير.</p>
+  <pre><code>@echo off
+chcp 65001 &gt;nul
+cd /d "%~dp0"
+title Cyber Cafe Server
+node server.js
+echo.
+echo السيرفر وقف. دوس أي زرار عشان تقفل الشباك.
+pause &gt;nul
+</code></pre>
+</section>
+
+<section class="file" id="public-style-css">
+  <div class="fhead">
+    <div><h2>التنسيق</h2><div class="path">public/style.css · 254 سطر</div></div>
+    <button class="copy" onclick="copyCode(this)">انسخ الكود</button>
+  </div>
+  <p class="desc">الشكل الداكن والذهبي، والاتجاه من اليمين للشمال.</p>
+  <pre><code>/* ============================================================
+   ستايل النظام — نفس ألوان التصميم اللي اتوافق عليه
+   ملف واحد بيتستخدم في شاشة الكاشير وشاشة العميل
+   ============================================================ */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0e13;
+  --panel: #111823;
+  --line: #232f3d;
+  --ink: #e9eef4;
+  --ink2: #93a1b1;
+  --ink3: #64717f;
+  --teal: #2ee6c5;
+  --amber: #f7b955;
+  --red: #ff5f6d;
+  --violet: #a78bfa;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+b, strong { font-weight: 700; }
+small { white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- الهيكل ---------- */
+
+.app { display: flex; min-height: 100vh; }
+
+.side {
+  width: 220px;
+  flex: 0 0 220px;
+  background: #0d131b;
+  border-left: 1px solid var(--line);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+.brand .mark {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: linear-gradient(145deg, #2ee6c5, #1b9f9a);
+  color: #06231f; font-weight: 700; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand b { display: block; font-size: 15px; }
+.brand small { color: var(--ink3); font-size: 12px; }
+
+nav { display: flex; flex-direction: column; gap: 3px; }
+nav button {
+  display: flex; align-items: center; justify-content: space-between;
+  background: none; border: 0; color: var(--ink2);
+  font-family: inherit; font-size: 14px; text-align: right;
+  padding: 10px 12px; border-radius: 9px; cursor: pointer;
+}
+nav button:hover { background: #131c26; color: var(--ink); }
+nav button.on { background: #17222e; color: #fff; box-shadow: inset 0 0 0 1px #22303f; }
+nav button span { color: var(--ink3); font-size: 12px; margin-inline-start: 6px; }
+
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.top {
+  height: 64px; flex: 0 0 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 22px; border-bottom: 1px solid var(--line);
+  background: #0b1017;
+}
+.top h1 { font-size: 19px; }
+.top .clock { text-align: left; line-height: 1.25; }
+.top .clock b { font-size: 15px; }
+.top .clock small { display: block; color: var(--ink3); font-size: 12px; }
+
+.wrap { padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- الكروت ---------- */
+
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 13px 15px; }
+.kpi .lbl { color: var(--ink2); font-size: 12.5px; }
+.kpi .val { font-size: 24px; font-weight: 700; margin-top: 3px; white-space: nowrap; }
+.kpi .val span { font-size: 13px; color: var(--ink3); font-weight: 400; }
+.kpi .sub { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+
+.sec { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.sec .sh {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px; border-bottom: 1px solid var(--line);
+}
+.sec .sh h2 { font-size: 15px; }
+.sec .body { padding: 14px 16px; }
+
+/* ---------- الأجهزة ---------- */
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+
+.dev {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 13px;
+  padding: 13px 15px; display: flex; flex-direction: column; gap: 7px;
+  position: relative; overflow: hidden; cursor: pointer;
+}
+.dev:hover { border-color: #33465a; }
+.dev::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; background: #31414f; }
+.dev.run::before { background: var(--teal); }
+.dev.ending::before, .dev.grace::before { background: var(--amber); }
+.dev.locked::before { background: var(--red); }
+.dev.call { box-shadow: inset 0 0 0 1px var(--amber); }
+
+.dev .hd { display: flex; align-items: center; justify-content: space-between; }
+.dev .name { font-size: 16px; font-weight: 700; }
+.dev .who { font-size: 13px; color: var(--ink2); display: flex; justify-content: space-between; gap: 8px; }
+.dev .who em { font-style: normal; color: var(--ink3); font-size: 12px; }
+.dev .big { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap;
+  display: flex; align-items: center; gap: 6px; }
+.dev .big small { font-size: 12px; color: var(--ink3); font-weight: 400; letter-spacing: 0; }
+.dev .bar { height: 4px; border-radius: 2px; background: #1d2733; overflow: hidden; }
+.dev .bar i { display: block; height: 100%; background: var(--teal); }
+.dev .ft { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink3); }
+
+.chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid; }
+.chip.run { color: #63f0d9; border-color: #1e5b52; background: #0e2a26; }
+.chip.ending, .chip.grace { color: #ffd08a; border-color: #5c4520; background: #2a2113; }
+.chip.free { color: #9fb0c0; border-color: #2c3a4a; background: #141d27; }
+.chip.locked { color: #ff98a0; border-color: #5a2a31; background: #2a1519; }
+
+/* ---------- أزرار ---------- */
+
+.btn {
+  font-family: inherit; font-size: 13.5px; color: var(--ink);
+  background: #16202c; border: 1px solid #2c3a4a; border-radius: 9px;
+  padding: 9px 14px; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: #1d2a38; }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: #062420; font-weight: 700; }
+.btn.primary:hover { background: #4bf0d3; }
+.btn.danger { background: #2a1519; border-color: #4a2229; color: #ff8b95; }
+.btn.small { padding: 6px 11px; font-size: 12.5px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- الجداول ---------- */
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: right; color: var(--ink3); font-weight: 400; font-size: 12px; padding: 0 0 10px; }
+td { padding: 10px 0; border-top: 1px solid #1a2430; color: var(--ink2); }
+td b { color: var(--ink); }
+
+/* ---------- النافذة (modal) ---------- */
+
+.mask {
+  position: fixed; inset: 0; background: #000a; backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+}
+.mask.hide { display: none; }
+.modal {
+  width: 460px; max-width: 100%; max-height: 90vh; overflow: auto;
+  background: #101821; border: 1px solid #2a3846; border-radius: 18px; padding: 20px 22px;
+}
+.modal h3 { font-size: 18px; margin-bottom: 4px; }
+.modal .sub { color: var(--ink3); font-size: 13px; margin-bottom: 16px; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 13px; color: var(--ink2); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; font-family: inherit; font-size: 15px; color: var(--ink);
+  background: #0b1117; border: 1px solid #24313f; border-radius: 10px; padding: 10px 12px;
+}
+.field input:focus, .field select:focus { outline: 2px solid #1f5c52; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.actions { display: flex; gap: 8px; margin-top: 18px; }
+.actions .btn { flex: 1; text-align: center; }
+.hint { font-size: 12px; color: var(--ink3); margin-top: 8px; line-height: 1.6; }
+
+/* ---------- السجل ---------- */
+
+.log .row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; border-top: 1px solid #1a2430; font-size: 13px; color: var(--ink2);
+}
+.log .row:first-child { border-top: 0; }
+.log .row .t { color: var(--ink3); font-size: 12px; width: 46px; }
+
+/* ---------- شاشة العميل ---------- */
+
+.cust {
+  min-height: 100vh; display: flex; flex-direction: column;
+  background: radial-gradient(900px 500px at 78% -10%, #2ee6c521, transparent 60%),
+              radial-gradient(700px 500px at 12% 110%, #5aa9ff1a, transparent 60%), #070a0e;
+}
+.cust .cbar {
+  height: 80px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; border-bottom: 1px solid #141c25;
+}
+.cust .cbar b { font-size: 20px; }
+.cust .cbar small { display: block; color: var(--ink3); font-size: 12px; }
+.cust .cbar .clock { text-align: left; font-size: 26px; font-weight: 700; }
+.cust .middle { flex: 1; display: flex; align-items: center; justify-content: center; padding: 30px; }
+.cust .box { text-align: center; max-width: 760px; }
+.cust .label { color: var(--ink2); font-size: 17px; margin-bottom: 10px; }
+.cust .time { font-size: 132px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.cust .time.small { font-size: 92px; }
+.cust .meta { color: var(--ink3); font-size: 15px; margin-top: 14px; }
+.cust .foot {
+  height: 60px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; border-top: 1px solid #141c25; color: var(--ink3); font-size: 13px;
+}
+
+/* الشاشة اللي بتغطي الجهاز لما الوقت يخلص */
+.locklayer {
+  position: fixed; inset: 0; z-index: 99;
+  background: #070a0e;
+  display: flex; align-items: center; justify-content: center;
+  padding: 30px;
+}
+.locklayer.hide { display: none; }
+.lockcard {
+  width: 720px; max-width: 100%; text-align: center;
+  background: #101720f2; border: 1px solid #22303e; border-radius: 26px;
+  padding: 42px 44px; box-shadow: 0 40px 90px -30px #000;
+}
+.lockicon {
+  width: 76px; height: 76px; border-radius: 22px; margin: 0 auto 20px;
+  background: #2a1519; border: 1px solid #55272f; color: #ff8b95;
+  display: flex; align-items: center; justify-content: center; font-size: 34px;
+}
+.lockcard h1 { font-size: 42px; margin-bottom: 10px; }
+.lockcard p { color: var(--ink2); font-size: 17px; line-height: 1.8; }
+.lockcard .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 26px 0 24px; }
+.lockcard .sum div { background: #0c1218; border: 1px solid #1e2a36; border-radius: 14px; padding: 14px; }
+.lockcard .sum span { display: block; font-size: 12px; color: var(--ink3); }
+.lockcard .sum b { font-size: 19px; }
+.lockcard .acts { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+.lockcard .acts button { font-size: 17px; padding: 16px 0; border-radius: 14px; }
+.lockcard .hint { font-size: 13px; }
+
+/* ---------- موبايل ---------- */
+
+@media (max-width: 820px) {
+  .app { flex-direction: column; }
+  .side { width: 100%; flex: none; flex-direction: row; align-items: center; gap: 10px; overflow-x: auto; border-left: 0; border-bottom: 1px solid var(--line); }
+  .brand { display: none; }
+  nav { flex-direction: row; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .cust .time { font-size: 84px; }
+  .cust .cbar, .cust .foot { padding: 0 18px; }
+}
+</code></pre>
+</section>
+
+<section class="file" id="public-cashier-html">
+  <div class="fhead">
+    <div><h2>شاشة الكاشير (الهيكل)</h2><div class="path">public/cashier.html · 130 سطر</div></div>
+    <button class="copy" onclick="copyCode(this)">انسخ الكود</button>
+  </div>
+  <p class="desc">الصفحة اللي الكاشير بيشتغل عليها.</p>
+  <pre><code>&lt;!doctype html&gt;
+&lt;html lang="ar" dir="rtl"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;سايبر النور — الكاشير&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;div class="app"&gt;
+  &lt;!-- القائمة الجانبية --&gt;
+  &lt;aside class="side"&gt;
+    &lt;div class="brand"&gt;
+      &lt;div class="mark"&gt;ن&lt;/div&gt;
+      &lt;div&gt;&lt;b id="cafeName"&gt;سايبر النور&lt;/b&gt;&lt;small&gt;شاشة الكاشير&lt;/small&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;nav&gt;
+      &lt;button class="on" data-tab="devices"&gt;الأجهزة &lt;span id="navDevices"&gt;0&lt;/span&gt;&lt;/button&gt;
+      &lt;button data-tab="packages"&gt;الباقات&lt;/button&gt;
+      &lt;button data-tab="report"&gt;تقرير اليوم&lt;/button&gt;
+    &lt;/nav&gt;
+  &lt;/aside&gt;
+
+  &lt;main&gt;
+    &lt;!-- الشريط العلوي --&gt;
+    &lt;div class="top"&gt;
+      &lt;h1 id="pageTitle"&gt;الأجهزة&lt;/h1&gt;
+      &lt;div class="clock"&gt;
+        &lt;b id="clock"&gt;--:--&lt;/b&gt;
+        &lt;small id="date"&gt;—&lt;/small&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class="wrap"&gt;
+
+      &lt;!-- ===== تبويب الأجهزة ===== --&gt;
+      &lt;section id="tab-devices"&gt;
+        &lt;div class="kpis" style="margin-bottom:14px"&gt;
+          &lt;div class="kpi"&gt;&lt;div class="lbl"&gt;إيراد النهاردة&lt;/div&gt;&lt;div class="val"&gt;&lt;span class="num" id="kpiRevenue"&gt;0&lt;/span&gt; &lt;span&gt;ج.م&lt;/span&gt;&lt;/div&gt;&lt;div class="sub" id="kpiSessions"&gt;0 جلسة مقفولة&lt;/div&gt;&lt;/div&gt;
+          &lt;div class="kpi"&gt;&lt;div class="lbl"&gt;أجهزة شغالة&lt;/div&gt;&lt;div class="val"&gt;&lt;span class="num" id="kpiOpen"&gt;0&lt;/span&gt; &lt;span&gt;جهاز&lt;/span&gt;&lt;/div&gt;&lt;div class="sub"&gt;فيها وقت باقي&lt;/div&gt;&lt;/div&gt;
+          &lt;div class="kpi"&gt;&lt;div class="lbl"&gt;أجهزة فاضية&lt;/div&gt;&lt;div class="val"&gt;&lt;span class="num" id="kpiFree"&gt;0&lt;/span&gt; &lt;span&gt;جهاز&lt;/span&gt;&lt;/div&gt;&lt;div class="sub"&gt;جاهزة للتشغيل&lt;/div&gt;&lt;/div&gt;
+          &lt;div class="kpi"&gt;&lt;div class="lbl"&gt;مقفولة&lt;/div&gt;&lt;div class="val" style="color:#ff8b95"&gt;&lt;span class="num" id="kpiLocked"&gt;0&lt;/span&gt; &lt;span&gt;جهاز&lt;/span&gt;&lt;/div&gt;&lt;div class="sub"&gt;الوقت خلص أو قفلها الكاشير&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="grid" id="grid"&gt;&lt;/div&gt;
+
+        &lt;div class="sec" style="margin-top:14px"&gt;
+          &lt;div class="sh"&gt;&lt;h2&gt;آخر الحركات&lt;/h2&gt;&lt;span style="color:#64717f;font-size:12px"&gt;مسجلة باسم الوقت&lt;/span&gt;&lt;/div&gt;
+          &lt;div class="log" id="log"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- ===== تبويب الباقات ===== --&gt;
+      &lt;section id="tab-packages" style="display:none"&gt;
+        &lt;div class="sec"&gt;
+          &lt;div class="sh"&gt;
+            &lt;h2&gt;الباقات والأسعار&lt;/h2&gt;
+            &lt;button class="btn primary small" onclick="ui.addPackage()"&gt;باقة جديدة&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class="body"&gt;
+            &lt;div class="grid" id="packages" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"&gt;&lt;/div&gt;
+            &lt;div class="hint"&gt;
+              أي تعديل في السعر بيسجل في السجل، والجلسات اللي شغالة دلوقتي بتكمل بسعرها القديم.
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="sec" style="margin-top:14px"&gt;
+          &lt;div class="sh"&gt;&lt;h2&gt;إعدادات التشغيل&lt;/h2&gt;&lt;span style="color:#64717f;font-size:12px"&gt;بتتطبق على كل الأجهزة&lt;/span&gt;&lt;/div&gt;
+          &lt;div class="body"&gt;
+            &lt;div class="row2"&gt;
+              &lt;div class="field"&gt;&lt;label&gt;دقايق السماح بعد ما الوقت يخلص&lt;/label&gt;&lt;input id="setGrace" type="number" min="0" max="120" value="5"&gt;&lt;/div&gt;
+              &lt;div class="field"&gt;&lt;label&gt;اسم الكافيه&lt;/label&gt;&lt;input id="setCafe" maxlength="40" value="سايبر النور"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;button class="btn primary small" onclick="ui.saveSettings()"&gt;حفظ الإعدادات&lt;/button&gt;
+            &lt;div class="hint"&gt;
+              0 = الجهاز يقفل على طول أول ما الوقت يخلص. 5 = العميل ياخد 5 دقايق فرصة قبل القفل.
+              والكاشير يقدر يقفل أي جهاز في أي وقت من زرار «قفل الجهاز» في نافذة الجهاز.
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- ===== تبويب التقرير ===== --&gt;
+      &lt;section id="tab-report" style="display:none"&gt;
+        &lt;div class="kpis" style="margin-bottom:14px"&gt;
+          &lt;div class="kpi"&gt;&lt;div class="lbl"&gt;إجمالي إيراد اليوم&lt;/div&gt;&lt;div class="val"&gt;&lt;span class="num" id="repRevenue"&gt;0&lt;/span&gt; &lt;span&gt;ج.م&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class="kpi"&gt;&lt;div class="lbl"&gt;عدد الجلسات&lt;/div&gt;&lt;div class="val"&gt;&lt;span class="num" id="repSessions"&gt;0&lt;/span&gt; &lt;span&gt;جلسة&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class="kpi"&gt;&lt;div class="lbl"&gt;ساعات مبيعة&lt;/div&gt;&lt;div class="val"&gt;&lt;span class="num" id="repHours"&gt;0&lt;/span&gt; &lt;span&gt;ساعة&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class="kpi"&gt;&lt;div class="lbl"&gt;مبيعات الكافيه&lt;/div&gt;&lt;div class="val"&gt;&lt;span class="num" id="repExtras"&gt;0&lt;/span&gt; &lt;span&gt;ج.م&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="sec" style="margin-bottom:14px"&gt;
+          &lt;div class="sh"&gt;&lt;h2&gt;الإيراد بالساعة&lt;/h2&gt;&lt;span style="color:#64717f;font-size:12px"&gt;بالجنيه&lt;/span&gt;&lt;/div&gt;
+          &lt;div class="body"&gt;
+            &lt;div id="chart" style="display:flex;align-items:flex-end;gap:6px;height:170px"&gt;&lt;/div&gt;
+            &lt;div id="chartLabels" style="display:flex;gap:6px;margin-top:6px;color:#64717f;font-size:11px"&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="sec" style="margin-bottom:14px"&gt;
+          &lt;div class="sh"&gt;&lt;h2&gt;الإيراد حسب طريقة الدفع&lt;/h2&gt;&lt;/div&gt;
+          &lt;div class="body" id="byMethod"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="sec"&gt;
+          &lt;div class="sh"&gt;&lt;h2&gt;الجلسات المقفولة النهاردة&lt;/h2&gt;&lt;/div&gt;
+          &lt;div class="body" id="reportRows"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+    &lt;/div&gt;
+  &lt;/main&gt;
+&lt;/div&gt;
+
+&lt;!-- نافذة واحدة بتتغير حسب الحاجة --&gt;
+&lt;div class="mask hide" id="mask"&gt;
+  &lt;div class="modal"&gt;
+    &lt;h3 id="modalTitle"&gt;—&lt;/h3&gt;
+    &lt;div class="sub" id="modalSub"&gt;—&lt;/div&gt;
+    &lt;div id="modalBody"&gt;&lt;/div&gt;
+    &lt;div class="actions" id="modalActions"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script src="cashier.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+</section>
+
+<section class="file" id="public-cashier-js">
+  <div class="fhead">
+    <div><h2>شاشة الكاشير (المنطق)</h2><div class="path">public/cashier.js · 460 سطر</div></div>
+    <button class="copy" onclick="copyCode(this)">انسخ الكود</button>
+  </div>
+  <p class="desc">بيرسم الأجهزة، بيفتح الجلسات، وبيحدّث الوقت كل ثانية.</p>
+  <pre><code>// ============================================================
+//  شاشة الكاشير — كل المنطق هنا
+//  الفكرة: الصفحة بتسأل السيرفر كل ثانيتين، والسيرفر هو اللي
+//  بيحسب الوقت. كده لو الصفحة اتقفلت الوقت بيكمل عادي.
+// ============================================================
+
+let state = null;      // آخر رد من السيرفر
+let tab = 'devices';   // التبويب المفتوح
+
+// ---------- أدوات صغيرة ----------
+
+async function api(path, body, opts) {
+  const opt = body
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : {};
+  const r = await fetch(path, opt);
+  const data = await r.json().catch(() =&gt; ({}));
+  if (!r.ok) {
+    // opts.quiet: الصفحة اللي بتنادي هي اللي هتشرح الغلط بنفسها
+    if (!(opts &amp;&amp; opts.quiet)) alert('حصلت مشكلة: ' + (data.error || r.status));
+    const err = new Error(data.error || 'request_failed');
+    err.status = r.status;
+    throw err;
+  }
+  return data;
+}
+
+const money = n =&gt; Number(n || 0).toFixed(2);
+
+function clock(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const p = x =&gt; String(x).padStart(2, '0');
+  return h &gt; 0 ? h + ':' + p(m) + ':' + p(s) : p(m) + ':' + p(s);
+}
+
+function timeOf(ts) {
+  return new Date(ts).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+}
+
+const STATUS_TEXT = {
+  run: 'شغال',
+  ending: 'قرب يخلص',
+  grace: 'وقت السماح',
+  free: 'فاضي',
+  locked: 'مقفول'
+};
+
+// ---------- الرسم ----------
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = state.devices.map(d =&gt; {
+    const s = d.session;
+    const calling = d.callAt &amp;&amp; Date.now() - d.callAt &lt; 60000;
+
+    let big = '&lt;div class="big" style="font-size:24px;color:#5b6875"&gt;فاضي&lt;/div&gt;';
+    let bar = '&lt;div class="bar"&gt;&lt;i style="width:0"&gt;&lt;/i&gt;&lt;/div&gt;';
+    let ft = '&lt;span&gt;اضغط عشان تفتح جلسة&lt;/span&gt;&lt;span&gt;&lt;/span&gt;';
+    if (d.locked) {
+      big = '&lt;div class="big" style="font-size:24px;color:#ff8b95"&gt;مقفول&lt;/div&gt;';
+    }
+
+    if (s) {
+      const total = Math.max(1, Math.round((s.endsAt - s.startedAt) / 1000));
+      const left = d.left;
+      const pct = Math.max(0, Math.min(100, (left / total) * 100));
+      const color = d.status === 'run' ? '#fff' : (d.status === 'locked' ? '#ff8b95' : '#ffd08a');
+      const barColor = d.status === 'run' ? '#2ee6c5' : (d.status === 'locked' ? '#ff5f6d' : '#f7b955');
+      big = '&lt;div class="big num" style="color:' + color + '"&gt;' + clock(left) + '&lt;small&gt;متبقي&lt;/small&gt;&lt;/div&gt;';
+      // الوقت خلص: بنكتبها بالكلام بدل 00:00 عشان تبان من نظرة
+      // (الجهاز المقفول اللي لسه فيه وقت بيفضل يعرض الوقت الباقي)
+      if ((d.status === 'grace' || d.status === 'locked') &amp;&amp; !(left &gt; 0)) {
+        big = '&lt;div class="big" style="font-size:26px;color:' + (d.status === 'locked' ? '#ff8b95' : '#ffd08a') + '"&gt;خلص الوقت&lt;/div&gt;';
+      }
+      bar = '&lt;div class="bar"&gt;&lt;i style="width:' + pct + '%;background:' + barColor + '"&gt;&lt;/i&gt;&lt;/div&gt;';
+      ft = '&lt;span&gt;بدأ ' + timeOf(s.startedAt) + '&lt;/span&gt;&lt;span&gt;' + money(s.total) + ' ج&lt;/span&gt;';
+      // اتقفل بالوقت مش بالزرار: نقول للكاشير يعمل إيه
+      if (d.status === 'locked' &amp;&amp; !d.locked) {
+        ft = '&lt;span&gt;خلص الوقت · اضغط عشان تجدد&lt;/span&gt;&lt;span&gt;' + money(s.total) + ' ج&lt;/span&gt;';
+      }
+    }
+
+    // جهاز مقفول: زرار فتح على الكارت نفسه، من غير ما تفتح النافذة
+    if (d.locked) {
+      ft = '&lt;span&gt;' + (s ? 'مقفول · ' + money(s.total) + ' ج' : 'مقفول من الكاشير') + '&lt;/span&gt;' +
+        '&lt;button class="btn small" onclick="event.stopPropagation();ui.unlock(\'' + d.id + '\')"&gt;افتح الجهاز&lt;/button&gt;';
+    }
+
+    let who = '&lt;span&gt;جاهز للتشغيل&lt;/span&gt;&lt;em&gt;' + (state.packages.length ? state.packages[0].price : 15) + ' ج / ساعة&lt;/em&gt;';
+    if (s) {
+      who = '&lt;span&gt;' + esc(s.customer) + '&lt;/span&gt;&lt;em&gt;' + esc(s.packageName) + '&lt;/em&gt;';
+    } else if (d.locked) {
+      who = '&lt;span&gt;مقفول من الكاشير&lt;/span&gt;&lt;em&gt;—&lt;/em&gt;';
+    }
+
+    // لو الصفحة على جهاز العميل اتقفلت، السيرفر بيسجل آخر مرة كلمته
+    const pageClosed = s &amp;&amp; (d.seenSecondsAgo === null
+      ? Date.now() - s.startedAt &gt; 60000
+      : d.seenSecondsAgo &gt; 15);
+    const warn = pageClosed
+      ? '&lt;div class="ft" style="color:#f7b955"&gt;الصفحة مش مفتوحة على الجهاز&lt;/div&gt;'
+      : '';
+
+    return '' +
+      '&lt;div class="dev ' + d.status + (calling ? ' call' : '') + '" onclick="ui.device(\'' + d.id + '\')"&gt;' +
+        '&lt;div class="hd"&gt;&lt;div class="name"&gt;' + d.id + '&lt;/div&gt;' +
+          '&lt;div class="chip ' + d.status + '"&gt;' + (calling ? 'طلب مساعدة' : STATUS_TEXT[d.status]) + '&lt;/div&gt;&lt;/div&gt;' +
+        '&lt;div class="who"&gt;' + who + '&lt;/div&gt;' +
+        big + bar + ft + warn +
+      '&lt;/div&gt;';
+  }).join('');
+
+  document.getElementById('kpiRevenue').textContent = money(state.kpis.revenueToday);
+  document.getElementById('kpiSessions').textContent = state.kpis.sessionsToday + ' جلسة مقفولة';
+  document.getElementById('kpiOpen').textContent = state.kpis.openCount;
+  document.getElementById('kpiFree').textContent = state.kpis.freeCount;
+  document.getElementById('kpiLocked').textContent = state.kpis.lockedCount;
+  document.getElementById('navDevices').textContent = state.kpis.openCount;
+
+  document.getElementById('log').innerHTML = state.log.map(l =&gt;
+    '&lt;div class="row"&gt;&lt;span class="t"&gt;' + timeOf(l.at) + '&lt;/span&gt;&lt;span&gt;' + esc(l.text) + '&lt;/span&gt;&lt;/div&gt;'
+  ).join('') || '&lt;div class="row"&gt;&lt;span&gt;لسه مفيش حركات النهاردة&lt;/span&gt;&lt;/div&gt;';
+}
+
+function renderPackages() {
+  document.getElementById('packages').innerHTML = state.packages.map(p =&gt;
+    '&lt;div class="dev" style="cursor:default"&gt;' +
+      '&lt;div class="hd"&gt;&lt;div class="name"&gt;' + esc(p.name) + '&lt;/div&gt;' +
+        '&lt;button class="btn small" onclick="ui.editPackage(\'' + p.id + '\')"&gt;تعديل&lt;/button&gt;&lt;/div&gt;' +
+      '&lt;div class="big num"&gt;' + p.price + '&lt;small&gt;ج.م&lt;/small&gt;&lt;/div&gt;' +
+      '&lt;div class="ft"&gt;&lt;span&gt;' + p.minutes + ' دقيقة&lt;/span&gt;&lt;span&gt;' + (p.price / (p.minutes / 60)).toFixed(0) + ' ج / ساعة&lt;/span&gt;&lt;/div&gt;' +
+    '&lt;/div&gt;'
+  ).join('');
+}
+
+// إعدادات التشغيل: دقايق السماح في مكان واحد
+function renderSettings() {
+  const g = document.getElementById('setGrace');
+  const c = document.getElementById('setCafe');
+  if (!g || !c) return;
+  if (document.activeElement !== g) g.value = Math.round((state.settings.graceSeconds || 0) / 60);
+  if (document.activeElement !== c) c.value = state.settings.cafeName || '';
+}
+
+async function renderReport() {
+  const r = await api('/api/report');
+  document.getElementById('repRevenue').textContent = money(r.revenue);
+  document.getElementById('repSessions').textContent = r.sessions;
+  document.getElementById('repHours').textContent = (r.minutes / 60).toFixed(1);
+  document.getElementById('repExtras').textContent = money(r.extras);
+
+  // الرسم البياني
+  const hours = r.byHour.slice(8, 24);
+  const max = Math.max(1, ...hours.map(h =&gt; h.revenue));
+  document.getElementById('chart').innerHTML = hours.map(h =&gt;
+    '&lt;div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"&gt;' +
+      '&lt;div style="font-size:11px;color:#64717f;text-align:center"&gt;' + (h.revenue || '') + '&lt;/div&gt;' +
+      '&lt;div style="height:' + Math.round((h.revenue / max) * 100) + '%;background:' +
+        (h.revenue === max ? '#2ee6c5' : '#1f4a45') + ';border-radius:5px 5px 0 0"&gt;&lt;/div&gt;' +
+    '&lt;/div&gt;'
+  ).join('');
+  document.getElementById('chartLabels').innerHTML = hours.map(h =&gt;
+    '&lt;div style="flex:1;text-align:center"&gt;' + h.hour + '&lt;/div&gt;'
+  ).join('');
+
+  const methods = { cash: 'كاش', wallet: 'محفظة', vodafone: 'فودافون كاش' };
+  document.getElementById('byMethod').innerHTML = Object.keys(methods).map(k =&gt;
+    '&lt;div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1a2430"&gt;' +
+      '&lt;span style="color:#93a1b1"&gt;' + methods[k] + '&lt;/span&gt;' +
+      '&lt;b class="num"&gt;' + money(r.byMethod[k] || 0) + ' ج&lt;/b&gt;&lt;/div&gt;'
+  ).join('');
+
+  document.getElementById('reportRows').innerHTML = r.rows.length
+    ? '&lt;table&gt;&lt;tr&gt;&lt;th&gt;الجهاز&lt;/th&gt;&lt;th&gt;العميل&lt;/th&gt;&lt;th&gt;الباقة&lt;/th&gt;&lt;th&gt;من&lt;/th&gt;&lt;th&gt;لـ&lt;/th&gt;&lt;th&gt;الإجمالي&lt;/th&gt;&lt;/tr&gt;' +
+      r.rows.map(s =&gt;
+        '&lt;tr&gt;&lt;td&gt;&lt;b&gt;' + s.device + '&lt;/b&gt;&lt;/td&gt;&lt;td&gt;' + esc(s.customer) + '&lt;/td&gt;&lt;td&gt;' + esc(s.packageName) +
+        '&lt;/td&gt;&lt;td&gt;' + timeOf(s.startedAt) + '&lt;/td&gt;&lt;td&gt;' + timeOf(s.closedAt) +
+        '&lt;/td&gt;&lt;td&gt;&lt;b&gt;' + money(s.total) + ' ج&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;'
+      ).join('') + '&lt;/table&gt;'
+    : '&lt;div style="color:#64717f"&gt;لسه مفيش جلسات مقفولة النهاردة&lt;/div&gt;';
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&amp;&lt;&gt;"]/g, c =&gt; ({ '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;' }[c]));
+}
+
+// ---------- النافذة ----------
+
+function openModal(title, sub, bodyHtml, actionsHtml) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSub').textContent = sub;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('modalActions').innerHTML = actionsHtml;
+  document.getElementById('mask').classList.remove('hide');
+}
+
+function closeModal() {
+  document.getElementById('mask').classList.add('hide');
+}
+
+// ---------- أفعال الكاشير ----------
+
+const ui = {
+
+  // الضغط على جهاز
+  device(id) {
+    const d = state.devices.find(x =&gt; x.id === id);
+    if (!d) return;
+
+    if (!d.session) {
+      // جهاز فاضي → فتح جلسة
+      const opts = state.packages.map(p =&gt;
+        '&lt;option value="' + p.id + '"&gt;' + esc(p.name) + ' — ' + p.minutes + ' دقيقة — ' + p.price + ' ج&lt;/option&gt;'
+      ).join('');
+      openModal('فتح جلسة على ' + id, d.locked ? 'الجهاز مقفول دلوقتي، لو فتحت جلسة هيتفتح لوحده.' : 'اختار الباقة واسم العميل',
+        '&lt;div class="field"&gt;&lt;label&gt;اسم العميل&lt;/label&gt;&lt;input id="mCustomer" value="عميل" maxlength="40"&gt;&lt;/div&gt;' +
+        '&lt;div class="field"&gt;&lt;label&gt;الباقة&lt;/label&gt;&lt;select id="mPackage"&gt;' + opts + '&lt;option value="custom"&gt;وقت مخصص&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;' +
+        '&lt;div class="row2 hide" id="customRow"&gt;' +
+          '&lt;div class="field"&gt;&lt;label&gt;دقايق&lt;/label&gt;&lt;input id="mMinutes" type="number" min="1" value="60"&gt;&lt;/div&gt;' +
+          '&lt;div class="field"&gt;&lt;label&gt;السعر&lt;/label&gt;&lt;input id="mPrice" type="number" min="0" value="15"&gt;&lt;/div&gt;' +
+        '&lt;/div&gt;',
+        '&lt;button class="btn" onclick="closeModal()"&gt;إلغاء&lt;/button&gt;' +
+        (d.locked ? '&lt;button class="btn" onclick="ui.unlock(\'' + id + '\')"&gt;افتح الجهاز&lt;/button&gt;' : '') +
+        '&lt;button class="btn primary" onclick="ui.openSession(\'' + id + '\')"&gt;ابدأ الجلسة&lt;/button&gt;'
+      );
+      document.getElementById('mPackage').onchange = (e) =&gt; {
+        document.getElementById('customRow').classList.toggle('hide', e.target.value !== 'custom');
+      };
+      return;
+    }
+
+    // فيه جلسة → التفاصيل
+    const s = d.session;
+    const timeUp = d.left != null &amp;&amp; d.left &lt;= 0;   // الوقت خلص (سماح أو مقفول)
+    const addOns = (state.settings.addOns || []).map((a, i) =&gt;
+      '&lt;button class="btn" onclick="ui.addTime(\'' + id + '\',' + a.minutes + ',' + a.price + ')"&gt;+' + a.minutes + ' د · ' + a.price + ' ج&lt;/button&gt;'
+    ).join('');
+
+    openModal(id + ' · ' + s.customer,
+      s.packageName + ' · ' + (timeUp ? 'الوقت خلص' : 'باقي ' + clock(d.left)) + ' · الحساب ' + money(s.total) + ' ج',
+      '&lt;div class="field"&gt;&lt;label&gt;إضافة وقت&lt;/label&gt;&lt;div class="row3"&gt;' + addOns + '&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;div class="row2"&gt;' +
+        '&lt;div class="field"&gt;&lt;label&gt;دقايق مخصصة&lt;/label&gt;&lt;input id="mAddMin" type="number" min="1" value="30"&gt;&lt;/div&gt;' +
+        '&lt;div class="field"&gt;&lt;label&gt;سعرها&lt;/label&gt;&lt;input id="mAddPrice" type="number" min="0" value="8"&gt;&lt;/div&gt;' +
+      '&lt;/div&gt;' +
+      '&lt;button class="btn small" onclick="ui.addCustom(\'' + id + '\')"&gt;أضف الوقت ده&lt;/button&gt;' +
+      '&lt;div class="field" style="margin-top:14px"&gt;&lt;label&gt;طلب كافيه على الحساب&lt;/label&gt;' +
+        '&lt;div class="row3"&gt;&lt;input id="mExtraName" placeholder="اسم الطلب" value="مشروب"&gt;' +
+        '&lt;input id="mExtraPrice" type="number" min="0" value="10"&gt;' +
+        '&lt;button class="btn" onclick="ui.addExtra(\'' + id + '\')"&gt;أضف&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;' +
+      (d.callAt ? '&lt;div class="hint" style="color:#f7b955"&gt;العميل طلب العامل من شاشته.&lt;/div&gt;' : '') +
+      (d.locked ? '&lt;div class="hint" style="color:#ff8b95"&gt;الجهاز مقفول دلوقتي. الوقت بيكمل وهو مقفول — القفل بيمنع العميل من الاستخدام بس.&lt;/div&gt;' : '') +
+      (timeUp &amp;&amp; !d.locked ? '&lt;div class="hint" style="color:#ff8b95"&gt;الوقت خلص على الجهاز ده. زوّد وقت من فوق عشان يرجع للعميل.&lt;/div&gt;' : ''),
+      '&lt;button class="btn" onclick="closeModal()"&gt;إغلاق&lt;/button&gt;' +
+      (d.callAt ? '&lt;button class="btn" onclick="ui.clearCall(\'' + id + '\')"&gt;تم الرد&lt;/button&gt;' : '') +
+      (d.locked
+        ? '&lt;button class="btn" onclick="ui.unlock(\'' + id + '\')"&gt;افتح الجهاز&lt;/button&gt;'
+        : (d.status === 'locked' ? '' : '&lt;button class="btn danger" onclick="ui.lock(\'' + id + '\')"&gt;قفل الجهاز&lt;/button&gt;')) +
+      '&lt;button class="btn primary" onclick="ui.endSession(\'' + id + '\')"&gt;إنهاء وتحصيل&lt;/button&gt;'
+    );
+  },
+
+  async openSession(id) {
+    const packageId = document.getElementById('mPackage').value;
+    const body = {
+      device: id,
+      customer: document.getElementById('mCustomer').value || 'عميل'
+    };
+    if (packageId === 'custom') {
+      body.minutes = Number(document.getElementById('mMinutes').value);
+      body.price = Number(document.getElementById('mPrice').value);
+    } else {
+      body.packageId = packageId;
+    }
+    await api('/api/session/open', body);
+    closeModal();
+    refresh();
+  },
+
+  async addTime(id, minutes, price) {
+    await api('/api/session/add', { device: id, minutes, price });
+    closeModal();
+    refresh();
+  },
+
+  async addCustom(id) {
+    const minutes = Number(document.getElementById('mAddMin').value);
+    const price = Number(document.getElementById('mAddPrice').value);
+    if (!minutes) return;
+    await api('/api/session/add', { device: id, minutes, price });
+    closeModal();
+    refresh();
+  },
+
+  async addExtra(id) {
+    const name = document.getElementById('mExtraName').value || 'طلب';
+    const price = Number(document.getElementById('mExtraPrice').value);
+    if (!price) return;
+    await api('/api/session/extra', { device: id, name, price });
+    closeModal();
+    refresh();
+  },
+
+  // قفل الجهاز فورًا، من غير ما نستنى وقت السماح
+  async lock(id) {
+    await api('/api/device/lock', { device: id, locked: true });
+    closeModal();
+    refresh();
+  },
+
+  async unlock(id) {
+    try {
+      await api('/api/device/lock', { device: id, locked: false }, { quiet: true });
+    } catch (e) {
+      if (e.message === 'no_time_left') {
+        // الوقت خلص: فتح الجهاز لوحده مش هيفيد، لازم وقت جديد
+        alert('وقت الجهاز ده خلص. الفتح لوحده مش كفاية — زوّد وقت عشان يرجع للعميل.');
+        ui.device(id);
+      } else {
+        alert('حصلت مشكلة: ' + e.message);
+      }
+      return;
+    }
+    closeModal();
+    refresh();
+  },
+
+  async clearCall(id) {
+    await api('/api/device/call-clear', { device: id });
+    closeModal();
+    refresh();
+  },
+
+  endSession(id) {
+    const d = state.devices.find(x =&gt; x.id === id);
+    const s = d.session;
+    openModal('إنهاء الجلسة · ' + id, s.customer + ' · ' + s.packageName,
+      '&lt;div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1a2430"&gt;&lt;span&gt;الباقة&lt;/span&gt;&lt;b&gt;' + money(s.total - (s.extras || []).reduce((a, e) =&gt; a + e.price, 0)) + ' ج&lt;/b&gt;&lt;/div&gt;' +
+      '&lt;div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1a2430"&gt;&lt;span&gt;طلبات الكافيه&lt;/span&gt;&lt;b&gt;' + money((s.extras || []).reduce((a, e) =&gt; a + e.price, 0)) + ' ج&lt;/b&gt;&lt;/div&gt;' +
+      '&lt;div class="row2" style="margin-top:12px"&gt;' +
+        '&lt;div class="field"&gt;&lt;label&gt;خصم&lt;/label&gt;&lt;input id="mDiscount" type="number" min="0" value="0"&gt;&lt;/div&gt;' +
+        '&lt;div class="field"&gt;&lt;label&gt;طريقة الدفع&lt;/label&gt;&lt;select id="mMethod"&gt;&lt;option value="cash"&gt;كاش&lt;/option&gt;&lt;option value="wallet"&gt;محفظة&lt;/option&gt;&lt;option value="vodafone"&gt;فودافون كاش&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;' +
+      '&lt;/div&gt;',
+      '&lt;button class="btn" onclick="closeModal()"&gt;رجوع&lt;/button&gt;' +
+      '&lt;button class="btn primary" onclick="ui.confirmEnd(\'' + id + '\')"&gt;تحصيل وإنهاء&lt;/button&gt;'
+    );
+  },
+
+  async confirmEnd(id) {
+    const discount = Number(document.getElementById('mDiscount').value) || 0;
+    const method = document.getElementById('mMethod').value;
+    const r = await api('/api/session/end', { device: id, discount, method });
+    closeModal();
+    refresh();
+    alert('تم التحصيل: ' + money(r.total) + ' ج');
+  },
+
+  async saveSettings() {
+    await api('/api/settings/update', {
+      graceMinutes: Number(document.getElementById('setGrace').value),
+      cafeName: document.getElementById('setCafe').value
+    });
+    refresh();
+    alert('تم حفظ الإعدادات.');
+  },
+
+  // الباقات
+  editPackage(id) {
+    const p = state.packages.find(x =&gt; x.id === id);
+    openModal('تعديل باقة', esc(p.name),
+      '&lt;div class="field"&gt;&lt;label&gt;الاسم&lt;/label&gt;&lt;input id="pName" value="' + esc(p.name) + '"&gt;&lt;/div&gt;' +
+      '&lt;div class="row2"&gt;' +
+        '&lt;div class="field"&gt;&lt;label&gt;الدقايق&lt;/label&gt;&lt;input id="pMinutes" type="number" min="1" value="' + p.minutes + '"&gt;&lt;/div&gt;' +
+        '&lt;div class="field"&gt;&lt;label&gt;السعر&lt;/label&gt;&lt;input id="pPrice" type="number" min="0" value="' + p.price + '"&gt;&lt;/div&gt;' +
+      '&lt;/div&gt;',
+      '&lt;button class="btn" onclick="closeModal()"&gt;إلغاء&lt;/button&gt;' +
+      '&lt;button class="btn primary" onclick="ui.savePackage(\'' + p.id + '\')"&gt;حفظ&lt;/button&gt;'
+    );
+  },
+
+  async savePackage(id) {
+    await api('/api/packages/update', {
+      id,
+      name: document.getElementById('pName').value,
+      minutes: Number(document.getElementById('pMinutes').value),
+      price: Number(document.getElementById('pPrice').value)
+    });
+    closeModal();
+    refresh();
+  },
+
+  addPackage() {
+    openModal('باقة جديدة', 'اكتب اسم الباقة ومدتها وسعرها',
+      '&lt;div class="field"&gt;&lt;label&gt;الاسم&lt;/label&gt;&lt;input id="pName" value="باقة جديدة"&gt;&lt;/div&gt;' +
+      '&lt;div class="row2"&gt;' +
+        '&lt;div class="field"&gt;&lt;label&gt;الدقايق&lt;/label&gt;&lt;input id="pMinutes" type="number" min="1" value="120"&gt;&lt;/div&gt;' +
+        '&lt;div class="field"&gt;&lt;label&gt;السعر&lt;/label&gt;&lt;input id="pPrice" type="number" min="0" value="30"&gt;&lt;/div&gt;' +
+      '&lt;/div&gt;',
+      '&lt;button class="btn" onclick="closeModal()"&gt;إلغاء&lt;/button&gt;' +
+      '&lt;button class="btn primary" onclick="ui.createPackage()"&gt;أضف الباقة&lt;/button&gt;'
+    );
+  },
+
+  async createPackage() {
+    await api('/api/packages/add', {
+      name: document.getElementById('pName').value,
+      minutes: Number(document.getElementById('pMinutes').value),
+      price: Number(document.getElementById('pPrice').value)
+    });
+    closeModal();
+    refresh();
+  }
+};
+
+// ---------- التشغيل ----------
+
+function switchTab(name) {
+  tab = name;
+  document.querySelectorAll('nav button').forEach(b =&gt; b.classList.toggle('on', b.dataset.tab === name));
+  document.getElementById('tab-devices').style.display = name === 'devices' ? '' : 'none';
+  document.getElementById('tab-packages').style.display = name === 'packages' ? '' : 'none';
+  document.getElementById('tab-report').style.display = name === 'report' ? '' : 'none';
+  document.getElementById('pageTitle').textContent =
+    name === 'devices' ? 'الأجهزة' : name === 'packages' ? 'الباقات' : 'تقرير اليوم';
+  if (name === 'report') renderReport();
+}
+
+// عشان تقدر تفتح أي تبويب من اللينك مباشرة:  http://localhost:3000/#report
+function tabFromHash() {
+  const h = (location.hash || '').replace('#', '');
+  if (['devices', 'packages', 'report'].includes(h)) switchTab(h);
+}
+window.addEventListener('hashchange', tabFromHash);
+
+async function refresh() {
+  state = await api('/api/state');
+  document.getElementById('cafeName').textContent = state.settings.cafeName;
+  renderGrid();
+  renderPackages();
+  renderSettings();
+  if (tab === 'report') renderReport();
+}
+
+function tickClock() {
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('date').textContent = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+document.querySelectorAll('nav button').forEach(b =&gt; b.onclick = () =&gt; switchTab(b.dataset.tab));
+document.getElementById('mask').onclick = (e) =&gt; { if (e.target.id === 'mask') closeModal(); };
+
+tickClock();
+setInterval(tickClock, 15000);
+refresh().then(tabFromHash);
+setInterval(refresh, 2000);   // كل ثانيتين بنسأل السيرفر
+</code></pre>
+</section>
+
+<section class="file" id="public-device-html">
+  <div class="fhead">
+    <div><h2>صفحة جهاز العميل (الهيكل)</h2><div class="path">public/device.html · 62 سطر</div></div>
+    <button class="copy" onclick="copyCode(this)">انسخ الكود</button>
+  </div>
+  <p class="desc">الصفحة اللي بتتفتح على جهاز العميل.</p>
+  <pre><code>&lt;!doctype html&gt;
+&lt;html lang="ar" dir="rtl"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;سايبر النور — جهاز العميل&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;div class="cust"&gt;
+  &lt;!-- الشريط العلوي --&gt;
+  &lt;div class="cbar"&gt;
+    &lt;div&gt;
+      &lt;b id="cafeName"&gt;سايبر النور&lt;/b&gt;
+      &lt;small id="devName"&gt;—&lt;/small&gt;
+    &lt;/div&gt;
+    &lt;div class="clock" id="clock"&gt;--:--&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- النص الأساسي --&gt;
+  &lt;div class="middle"&gt;
+    &lt;div class="box"&gt;
+      &lt;div class="label" id="label"&gt;وقتك الباقي&lt;/div&gt;
+      &lt;div class="time" id="time"&gt;--:--&lt;/div&gt;
+      &lt;div class="meta" id="meta"&gt;—&lt;/div&gt;
+      &lt;div style="margin-top:26px;display:flex;gap:10px;justify-content:center"&gt;
+        &lt;button class="btn" onclick="fullscreen()"&gt;شاشة كاملة&lt;/button&gt;
+        &lt;button class="btn" onclick="callStaff()"&gt;نادي العامل&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class="foot"&gt;
+    &lt;span id="footDevice"&gt;—&lt;/span&gt;
+    &lt;span&gt;لو محتاج حاجة اسأل الكاشير&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- الشاشة اللي بتغطي الجهاز لما الوقت يخلص --&gt;
+&lt;div class="locklayer hide" id="lock"&gt;
+  &lt;div class="lockcard"&gt;
+    &lt;div class="lockicon"&gt;🔒&lt;/div&gt;
+    &lt;h1 id="lockTitle"&gt;الوقت خلص&lt;/h1&gt;
+    &lt;p id="lockText"&gt;الجهاز مقفول لحد ما تجدد الوقت من الكاشير.&lt;/p&gt;
+    &lt;div class="sum"&gt;
+      &lt;div&gt;&lt;span&gt;الجهاز&lt;/span&gt;&lt;b id="lockDevice"&gt;—&lt;/b&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;span&gt;الباقة&lt;/span&gt;&lt;b id="lockPackage"&gt;—&lt;/b&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;span&gt;الحساب&lt;/span&gt;&lt;b id="lockTotal"&gt;—&lt;/b&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="acts"&gt;
+      &lt;button class="btn primary" onclick="callStaff()"&gt;جدد الوقت من الكاشير&lt;/button&gt;
+      &lt;button class="btn" onclick="callStaff()"&gt;نادي العامل&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="hint"&gt;لو دفعت، الكاشير هيفتح الجهاز في ثانية.&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script src="device.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+</section>
+
+<section class="file" id="public-device-js">
+  <div class="fhead">
+    <div><h2>صفحة جهاز العميل (المنطق)</h2><div class="path">public/device.js · 126 سطر</div></div>
+    <button class="copy" onclick="copyCode(this)">انسخ الكود</button>
+  </div>
+  <p class="desc">بتعرض العد التنازلي، وبتغطي الشاشة لما الوقت يخلص.</p>
+  <pre><code>// ============================================================
+//  شاشة العميل — بتسأل السيرفر كل ثانيتين وتعرض الوقت الباقي
+//  ملحوظة مهمة: الصفحة دي في المتصفح، يعني العميل يقدر يقفلها.
+//  السيرفر بيسجل آخر مرة الصفحة كلمته، والكاشير بيشوف "الصفحة اتقفلت".
+// ============================================================
+
+const params = new URLSearchParams(location.search);
+const deviceId = params.get('id') || 'PC-01';
+
+let lastLeft = 0;        // الثواني اللي السيرفر قالها
+let syncedAt = 0;        // وقتها بالساعة المحلية
+let status = 'free';
+let session = null;
+
+function clock(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const p = x =&gt; String(x).padStart(2, '0');
+  return h &gt; 0 ? h + ':' + p(m) + ':' + p(s) : p(m) + ':' + p(s);
+}
+
+const money = n =&gt; Number(n || 0).toFixed(2);
+const timeOf = ts =&gt; new Date(ts).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+
+async function poll() {
+  try {
+    const r = await fetch('/api/device?id=' + encodeURIComponent(deviceId));
+    const d = await r.json();
+    status = d.status;
+    session = d.session;
+    lastLeft = d.left == null ? 0 : d.left;
+    syncedAt = Date.now();
+
+    document.getElementById('cafeName').textContent = d.cafeName;
+    document.getElementById('devName').textContent = d.id;
+    document.getElementById('footDevice').textContent = d.id;
+  } catch (e) {
+    // لو الشبكة قطعت، بنسيب العداد شغال بالحساب المحلي
+  }
+  draw();
+}
+
+function draw() {
+  const left = lastLeft - (Date.now() - syncedAt) / 1000;
+
+  // الساعة
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+
+  const lock = document.getElementById('lock');
+  const showLock = status === 'locked' || (session &amp;&amp; left &lt;= 0);
+
+  if (!session) {
+    document.getElementById('label').textContent = 'الجهاز جاهز';
+    document.getElementById('time').textContent = '—';
+    document.getElementById('time').className = 'time small';
+    document.getElementById('meta').textContent =
+      status === 'locked' ? 'الجهاز مقفول من الكاشير' : 'قول للكاشير يفتحلك جلسة';
+    lock.classList.toggle('hide', status !== 'locked');
+    if (status === 'locked') {
+      document.getElementById('lockTitle').textContent = 'الجهاز مقفول';
+      document.getElementById('lockText').textContent = 'الكاشير قفل الجهاز ده. اسأله يفتحه.';
+      document.getElementById('lockDevice').textContent = deviceId;
+      document.getElementById('lockPackage').textContent = '—';
+      document.getElementById('lockTotal').textContent = '—';
+    }
+    return;
+  }
+
+  // فيه جلسة
+  document.getElementById('label').textContent = 'وقتك الباقي';
+  document.getElementById('time').className = 'time';
+  document.getElementById('time').textContent = clock(left);
+  document.getElementById('meta').textContent =
+    session.customer + ' · ' + session.packageName + ' · ينتهي ' + timeOf(session.endsAt) +
+    ' · الحساب ' + money(session.total) + ' ج';
+
+  document.getElementById('lockDevice').textContent = deviceId;
+  document.getElementById('lockPackage').textContent = session.packageName;
+  document.getElementById('lockTotal').textContent = money(session.total) + ' ج';
+
+  if (status === 'locked') {
+    // الكاشير قفل الجهاز (ممكن يكون لسه فيه وقت) أو الوقت خلص وعدّى وقت السماح
+    document.getElementById('time').style.color = '#ff8b95';
+    document.getElementById('lockTitle').textContent = left &gt; 0 ? 'الجهاز مقفول' : 'الوقت خلص';
+    document.getElementById('lockText').textContent = left &gt; 0
+      ? 'الكاشير قفل الجهاز. اسأله يفتحه.'
+      : 'الجهاز مقفول لحد ما تجدد الوقت من الكاشير.';
+    lock.classList.remove('hide');
+  } else if (left &gt; 0) {
+    document.getElementById('time').style.color = left &lt; 600 ? '#ffd08a' : '#fff';
+    lock.classList.add('hide');
+  } else if (status !== 'locked') {
+    // وقت السماح: الوقت خلص بس لسه فيه دقايق قبل القفل
+    document.getElementById('time').style.color = '#ff8b95';
+    document.getElementById('lockTitle').textContent = 'الوقت خلص';
+    document.getElementById('lockText').textContent =
+      'خلص وقتك، الجهاز هيتقفل خلال دقايق. جدد من الكاشير عشان تكمل.';
+    lock.classList.remove('hide');
+  } else {
+    document.getElementById('time').style.color = '#ff8b95';
+    document.getElementById('lockTitle').textContent = 'الوقت خلص';
+    document.getElementById('lockText').textContent = 'الجهاز مقفول لحد ما تجدد الوقت من الكاشير.';
+    lock.classList.remove('hide');
+  }
+}
+
+function fullscreen() {
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+}
+
+async function callStaff() {
+  await fetch('/api/device/call', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ device: deviceId })
+  });
+  alert('تم نداء الكاشير.');
+}
+
+poll();
+setInterval(poll, 2000);    // كل ثانيتين نسأل السيرفر
+setInterval(draw, 250);     // والعداد بيتحرك كل ربع ثانية
+</code></pre>
+</section>
+
+<section class="file" id="README-md">
+  <div class="fhead">
+    <div><h2>دليل الاستخدام</h2><div class="path">README.md · 169 سطر</div></div>
+    <button class="copy" onclick="copyCode(this)">انسخ الكود</button>
+  </div>
+  <p class="desc">التثبيت والتشغيل والنسخ الاحتياطي والحدود.</p>
+  <pre><code># سايبر النور — نظام الكاشير
+
+نظام صغير لسايبر: بيفتح جلسات على الأجهزة، بيعد الوقت، وبيقفل الجهاز لما الوقت يخلص.
+بيشتغل على لابتوب واحد في الكافيه، ومحتاجش إنترنت.
+
+---
+
+## 1. اللي هتحتاجه (حاجة واحدة بس)
+
+**Node.js** — مجاني، مفيش كارت ولا حساب.
+
+1. افتح `nodejs.org`
+2. نزّل نسخة **LTS** (Windows Installer 64-bit)
+3. دوس Next لحد ما يخلص، وسيب كل حاجة زي ما هي
+
+بعد كده افتح **Command Prompt** واكتب:
+
+```
+node -v
+```
+
+لو طلع رقم زي `v22.x.x` يبقى تمام.
+
+---
+
+## 2. الملفات
+
+حطهم كلهم في فولدر واحد اسمه `cyber` مثلاً، بالشكل ده:
+
+```
+cyber/
+├── server.js
+├── start.bat
+├── README.md
+└── public/
+    ├── style.css
+    ├── cashier.html
+    ├── cashier.js
+    ├── device.html
+    └── device.js
+```
+
+مهم: فولدر `public` لازم يكون جوه نفس الفولدر، والأسماء بالحروف الصغيرة زي ما هي.
+
+---
+
+## 3. التشغيل
+
+**أسهل طريقة:** دبل كليك على `start.bat`
+
+**أو من الـ Command Prompt:**
+
+```
+cd المسار/بتاع/الفولدر
+node server.js
+```
+
+هتلاقي رسالة زي دي:
+
+```
+سايبر النور — السيرفر شغال
+شاشة الكاشير:      http://localhost:3000/
+من أجهزة العملاء:  http://192.168.1.5:3000/device.html?id=PC-01
+```
+
+- **شاشة الكاشير:** افتح المتصفح على `http://localhost:3000`
+- **أجهزة العملاء:** على كل جهاز افتح اللينك اللي فيه IP، وغيّر `PC-01` لرقم الجهاز
+
+سيب شباك الـ Command Prompt مفتوح. لو قفلته، النظام بيقف.
+
+&gt; أول مرة تشغل، ويندوز ممكن يسأل "Allow access" — اختار **Private networks** و Allow.
+
+---
+
+## 4. أول تشغيل
+
+أول مرة بس، النظام بيعمل ملف بيانات جديد فيه:
+
+- 8 أجهزة: `PC-01` لحد `PC-08`
+- 4 باقات: ساعة 15ج · 3 ساعات 40ج · 5 ساعات 60ج · باقة الليل 70ج
+
+تقدر تغيّر الأسعار من تبويب **الباقات** في شاشة الكاشير.
+
+### تغيير دقايق السماح
+
+من شاشة الكاشير: تبويب **الباقات** → تحت خالص **إعدادات التشغيل** → «دقايق السماح بعد ما الوقت يخلص».
+
+- `5` = العميل ياخد 5 دقايق فرصة بعد ما الوقت يخلص قبل ما الجهاز يتقفل (ده الافتراضي).
+- `0` = الجهاز يتقفل على طول أول ما الوقت يخلص.
+
+### تغيير عدد الأجهزة
+
+افتح `server.js` وغيّر الرقم ده:
+
+```js
+for (let i = 1; i &lt;= 8; i++) {
+```
+
+بعد التغيير، امسح ملف `data/db.json` وشغّل تاني — هيتبني من جديد بنفس عدد الأجهزة.
+(لو عندك بيانات قديمة عايز تحتفظ بيها، متمسحهاش، وعدّل الأجهزة من جوه الملف نفسه.)
+
+---
+
+## 5. طريقة الشغل اليومية
+
+1. **الكاشير** بيفتح `http://localhost:3000`
+2. العميل يجي → الكاشير يدوس على الجهاز الفاضي → يكتب الاسم ويختار الباقة → **ابدأ الجلسة**
+3. العميل يفتح صفحة الجهاز على جهازه (`device.html?id=PC-03`)
+4. الوقت بيعد، والكاشير شايف كل الأجهزة والوقت الباقي
+5. الوقت يخلص → الجهاز بيتقفل تلقائيًا بعد وقت السماح (5 دقايق افتراضيًا)
+6. الكاشير يدوس على الجهاز → **إنهاء وتحصيل** → يكتب الخصم وطريقة الدفع
+
+**قفل جهاز فورًا:** دوس على الجهاز → **قفل الجهاز**. مش لازم تستنى وقت السماح يخلص.
+العميل مش هيقدر يستخدم الجهاز، بس الوقت بيكمل زي ما هو.
+لما تدوس **افتح الجهاز** (من الكارت أو من النافذة) بيرجع للعميل بنفس الوقت اللي فاضل.
+لو الوقت خلص خالص، الفتح لوحده مش هيفيد — لازم **تزوّد وقت**، والجهاز هيتفتح لوحده مع الزيادة.
+
+**إضافة وقت:** دوس على الجهاز → اختار `+30 د · 8 ج` أو اكتب دقايق وسعر.
+**طلب كافيه:** نفس الشاشة، تحت خالص، بيتضاف على الحساب.
+**نداء العامل:** العميل بيدوس "نادي العامل" في شاشته، والجهاز بيظهر للكاشير بلون مختلف.
+
+---
+
+## 6. النسخ الاحتياطي
+
+كل البيانات في ملف واحد: `data/db.json`
+
+انسخه على فلاشة كل يوم بعد إغلاق الكافيه. لو حصلت مشكلة، رجّع الملف مكانه.
+
+---
+
+## 7. حاجات لازم تعرفها بصراحة
+
+**الوقت محسوب على السيرفر، مش على جهاز العميل.**
+يعني لو العميل قفل الصفحة أو فصل الجهاز، الوقت بيكمل عادي، والجهاز بيتقفل في ميعاده.
+ونفس الكلام على **قفل الجهاز** من شاشة الكاشير: بيمنع العميل من الاستخدام، بس مش بيوقف الوقت.
+
+**بس الصفحة نفسها مش برنامج.** هي صفحة في المتصفح، فمش بتمنع العميل إنه:
+
+- يقفل التاب أو المتصفح
+- يفتح برنامج تاني فوقها
+- يستخدم الجهاز من غير ما الصفحة تكون مفتوحة
+
+اللي بيعمله النظام في الحالة دي: بيسجل إن الصفحة مش مفتوحة، والكاشير بيشوف على الكارت
+**"الصفحة مش مفتوحة على الجهاز"**. يعني الكاشير بيعرف، لكن النظام مش بيمنع بنفسه.
+
+**عشان تمنع فعلاً**، محتاج حاجة على مستوى ويندوز نفسه، زي:
+
+- حساب ويندوز مخصص للعملاء (Assigned Access / Kiosk mode)
+- أو برنامج قفل أجهزة (فيه برامج مجانية زي بعض أدوات الكشك)
+
+النظام ده بيدير الوقت والحسابات. القفل الحقيقي للجهاز مسؤولية ويندوز.
+
+**مفيش إنترنت مطلوب.** كل حاجة على الشبكة المحلية. لو النت قطع، النظام شغال عادي.
+
+**مفيش تسجيل دخول.** أي حد على نفس الشبكة يقدر يفتح شاشة الكاشير. لو الكافيه فيه واي فاي
+للعملاء، خلي شاشة الكاشير على جهاز لوحده ومتشاركش اللينك.
+
+---
+
+## 8. لو حصلت مشكلة
+
+| المشكلة | الحل |
+| --- | --- |
+| `node` مش معروف | Node.js مش متثبت، أو محتاج تقفل الـ Command Prompt وتفتحه تاني |
+| الصفحة مش بتفتح من جهاز تاني | تأكد إن الجهازين على نفس الشبكة، واسمح لـ Node في الفايروول |
+| عايز أبدأ من الأول | اقفل السيرفر، امسح فولدر `data`، شغّل تاني |
+| البورت 3000 مشغول | غيّر `const PORT = 3000` في `server.js` لأي رقم تاني |
+</code></pre>
+</section>
+  <div class="box">
+    <h2>بعد ما تخلص</h2>
+    <ul>
+      <li>شغّل <code class="inl">start.bat</code> وسيب شباكه مفتوح.</li>
+      <li>افتح <code class="inl">http://localhost:3000</code> على نفس اللابتوب = شاشة الكاشير.</li>
+      <li>على كل جهاز عميل: افتح <code class="inl">http://192.168.1.10:3000/device.html?id=PC-01</code> بعد ما تحط IP اللابتوب مكان الأرقام دي، وغيّر <code class="inl">PC-01</code> لرقم الجهاز.</li>
+      <li>الكاشير يقفل أي جهاز فورًا من زرار <b>«قفل الجهاز»</b> في نافذة الجهاز، ويفتحه بـ<b>«افتح الجهاز»</b>. ودقايق السماح بعد انتهاء الوقت بتتغير من تبويب الباقات → إعدادات التشغيل.</li>
+      <li>البيانات بتتحفظ في <code class="inl">data/db.json</code> — انسخه كل يوم على فلاشة.</li>
+    </ul>
+  </div>
+</main>
+<footer>سايبر النور · نسخة الكمبيوتر الشخصي · 2026</footer>
+<script>
+function copyCode(btn){
+  var pre = btn.closest('.file').querySelector('pre code');
+  var text = pre.textContent;
+  navigator.clipboard.writeText(text).then(function(){
+    btn.textContent = 'اتنسخ ✓';
+    setTimeout(function(){ btn.textContent = 'انسخ الكود'; }, 1600);
+  }, function(){
+    var r = document.createRange(); r.selectNodeContents(pre);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    document.execCommand('copy'); s.removeAllRanges();
+    btn.textContent = 'اتنسخ ✓';
+    setTimeout(function(){ btn.textContent = 'انسخ الكود'; }, 1600);
+  });
+}
+</script>
+</body>
+</html>

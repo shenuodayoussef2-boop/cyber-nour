@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سايبر النور — جهاز العميل</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="cust">
+  <!-- الشريط العلوي -->
+  <div class="cbar">
+    <div>
+      <b id="cafeName">سايبر النور</b>
+      <small id="devName">—</small>
+    </div>
+    <div class="clock" id="clock">--:--</div>
+  </div>
+
+  <!-- النص الأساسي -->
+  <div class="middle">
+    <div class="box">
+      <div class="label" id="label">وقتك الباقي</div>
+      <div class="time" id="time">--:--</div>
+      <div class="meta" id="meta">—</div>
+      <div style="margin-top:26px;display:flex;gap:10px;justify-content:center">
+        <button class="btn" onclick="fullscreen()">شاشة كاملة</button>
+        <button class="btn" onclick="callStaff()">نادي العامل</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span id="footDevice">—</span>
+    <span>لو محتاج حاجة اسأل الكاشير</span>
+  </div>
+</div>
+
+<!-- الشاشة اللي بتغطي الجهاز لما الوقت يخلص -->
+<div class="locklayer hide" id="lock">
+  <div class="lockcard">
+    <div class="lockicon">🔒</div>
+    <h1 id="lockTitle">الوقت خلص</h1>
+    <p id="lockText">الجهاز مقفول لحد ما تجدد الوقت من الكاشير.</p>
+    <div class="sum">
+      <div><span>الجهاز</span><b id="lockDevice">—</b></div>
+      <div><span>الباقة</span><b id="lockPackage">—</b></div>
+      <div><span>الحساب</span><b id="lockTotal">—</b></div>
+    </div>
+    <div class="acts">
+      <button class="btn primary" onclick="callStaff()">جدد الوقت من الكاشير</button>
+      <button class="btn" onclick="callStaff()">نادي العامل</button>
+    </div>
+    <div class="hint">لو دفعت، الكاشير هيفتح الجهاز في ثانية.</div>
+  </div>
+</div>
+
+<script src="device.js"></script>
+</body>
+</html>
